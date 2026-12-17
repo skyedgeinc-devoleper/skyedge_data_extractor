@@ -1,4 +1,4 @@
-# SkyEdge Data Extractor 27 Pro
+# SkyEdge Data Extractor 27 Pro Beta!
 
 C/GTK3 port of the extraction routines found in SkyEdge Data Extractor 27 Engineering 27.1E.
 
