@@ -7,4 +7,5 @@ int se_multiext_v2(const char *input,const char *out,SELog log,void *ctx);
 int se_abl(const char *input,const char *out,SELog log,void *ctx);
 int se_boot(const char *input,const char *out,SELog log,void *ctx);
 int se_recovery(const char *input,const char *out,SELog log,void *ctx);
+int se_scan(const char *input,const char *out,SELog log,void *ctx);
 #endif

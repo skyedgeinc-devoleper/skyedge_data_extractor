@@ -47,7 +47,14 @@ void app_inspect(App *a){
     else if(n>=6&&(!memcmp(h,"070701",6)||!memcmp(h,"070702",6))) app_log(a,"CPIO newc/crc archive detected.");
     else if(n>=4&&!memcmp(h,"hsqs",4)) app_log(a,"SquashFS filesystem detected (recognition only).");
     else if(n>=4&&!memcmp(h,"cram",4)) app_log(a,"Possible CramFS filesystem detected.");
-    else app_log(a,"Unknown format. Detection uses signatures and is not proof of validity.");
+    else if(n>=4&&!memcmp(h,"\x7f""ELF",4)) app_log(a,"ELF executable/object detected (machine code, not necessarily an archive).");
+    else if(n>=2&&h[0]=='M'&&h[1]=='Z') app_log(a,"MZ/PE executable detected (machine code or DOS stub).");
+    else if(n>=4&&(!memcmp(h,"\xfe\xed\xfa\xce",4)||!memcmp(h,"\xce\xfa\xed\xfe",4)||!memcmp(h,"\xfe\xed\xfa\xcf",4)||!memcmp(h,"\xcf\xfa\xed\xfe",4)||!memcmp(h,"\xca\xfe\xba\xbe",4))) app_log(a,"Mach-O executable/object detected (machine code).");
+    else if(n>=6&&(!memcmp(h,"GIF87a",6)||!memcmp(h,"GIF89a",6))) app_log(a,"GIF image detected.");
+    else if(n>=8&&!memcmp(h,"\x89PNG\r\n\x1a\n",8)) app_log(a,"PNG image detected.");
+    else if(n>=5&&!memcmp(h,"%PDF-",5)) app_log(a,"PDF document detected.");
+    else if(n>=6&&!memcmp(h,"7z\xbc\xaf\x27\x1c",6)) app_log(a,"7-Zip archive detected.");
+    else app_log(a,"Unknown format. No recognized header signature; this does not prove the file is empty.");
 }
 static int safe_relative(const char *n){
     if(!n||!*n||n[0]=='/'||n[0]=='\\'||strchr(n,':'))return 0;
@@ -99,14 +106,15 @@ static int extract_android_boot(App*a,const char*src,const char*dest){
     app_log(a,"NOTE: vendor_boot, DTB, signatures and all newer header variants are not fully handled by this basic parser.");
     g_free(kp);g_free(rp);g_free(sp);return ok;
 }
+static void extractor_log(void *ctx,const char *message);
 void app_extract(App*a){
     const char*src=gtk_entry_get_text(GTK_ENTRY(a->input));const char*dest=gtk_entry_get_text(GTK_ENTRY(a->output));
     if(!*src||!*dest){app_log(a,"ERROR: select input and output directory.");return;}
     struct stat st;if(stat(dest,&st)!=0||!S_ISDIR(st.st_mode)){app_log(a,"ERROR: output directory does not exist.");return;}
     unsigned char h[64];size_t n=0;if(!read_header(src,h,sizeof(h),&n)){app_log(a,"ERROR: cannot read input.");return;}
     if(is_boot(h,n)){if(!extract_android_boot(a,src,dest))app_log(a,"Android boot extraction did not complete.");return;}
-    app_log(a,"Starting libarchive extraction...");
-    extract_archive_file(a,src,dest);
+    app_log(a,"Starting general archive extraction...");
+    if(!extract_archive_file(a,src,dest)){app_log(a,"No standard archive entries extracted; starting universal binary scan...");se_scan(src,dest,extractor_log,a);}
 }
 
 static void extractor_log(void *ctx,const char *message){App *a=(App*)ctx;app_log(a,"%s",message);}
@@ -124,6 +132,7 @@ void app_run_selected(App *a){
       case 3: ok=se_abl(src,dest,extractor_log,a);break;
       case 4: ok=se_boot(src,dest,extractor_log,a);break;
       case 5: ok=se_recovery(src,dest,extractor_log,a);break;
+      case 6: ok=se_scan(src,dest,extractor_log,a);break;
       default: app_extract(a);return;
     }
     app_log(a,ok?"Selected extractor finished.":"Selected extractor did not complete. Check log and external dependencies.");

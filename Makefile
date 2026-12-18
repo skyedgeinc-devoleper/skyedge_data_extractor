@@ -1,6 +1,6 @@
 CC ?= gcc
 PKG_CONFIG ?= pkg-config
-TARGET ?= skyedge-extractor
+override TARGET = sk-data-ext
 BUILD_DIR ?= build
 CPPFLAGS += -Iinclude
 CFLAGS ?= -O2 -std=c11 -Wall -Wextra -Wpedantic

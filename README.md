@@ -1,4 +1,4 @@
-# SkyEdge Data Extractor 27 Pro Beta!
+# SkyEdge Data Extractor 27.1E Beta 2
 
 C/GTK3 port of the extraction routines found in SkyEdge Data Extractor 27 Engineering 27.1E.
 
@@ -9,6 +9,9 @@ C/GTK3 port of the extraction routines found in SkyEdge Data Extractor 27 Engine
 - `extforabl`: uses Binwalk to locate UEFI PI Firmware Volumes, cuts FV ranges, invokes Binwalk extraction, then carves JPEG/PNG/BMP recursively.
 - `bootext`: preserves the original script's signature-based component carving for zImage, ANDROID!, gzip initrd, CPIO and LZ4 markers. It is not a full Android boot image parser.
 - `recext`: invokes `abootimg -x`, then handles ramdisk/initrd output and attempts gzip/LZ4 and CPIO extraction.
+- `Universal scan`: scans arbitrary binary input for embedded PNG, JPEG, GIF, BMP, PDF, ZIP, 7z and GZIP data. GZIP streams are decompressed. ELF, PE and Mach-O executables are identified as machine-code files rather than reported as empty. Unknown formats receive a separate diagnostic.
+
+The default compiled executable is named `sk-data-ext`.
 
 The general archive path remains available through libarchive and the basic Android boot parser.
 

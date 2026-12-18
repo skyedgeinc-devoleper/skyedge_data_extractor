@@ -1,5 +1,5 @@
-#define APP_TITLE "SkyEdge Data Extractor 27 Pro"
-#define APP_VERSION "27.1-PRO"
+#define APP_TITLE "SkyEdge Data Extractor"
+#define APP_VERSION "27.1E Beta 2"
 #include "app.h"
 #include "extractors.h"
 static void on_inspect_clicked(GtkButton *b, gpointer p){(void)b; app_inspect((App*)p);}
@@ -24,7 +24,7 @@ int main(int argc, char **argv) {
     app.input = gtk_entry_new(); app.output = gtk_entry_new();
     GtkWidget *inrow = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
     GtkWidget *outrow = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
-    GtkWidget *inlabel = gtk_label_new("Input image/archive");
+    GtkWidget *inlabel = gtk_label_new("Input file (any format)");
     GtkWidget *outlabel = gtk_label_new("Output directory");
     gtk_widget_set_size_request(inlabel, 145, -1); gtk_widget_set_size_request(outlabel,145,-1);
     GtkWidget *ib = gtk_button_new_with_label("Browse…");
@@ -49,13 +49,14 @@ int main(int argc, char **argv) {
     gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(app.extractor),"extforabl: UEFI FV + image carving");
     gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(app.extractor),"bootext: boot component carving");
     gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(app.extractor),"recext: recovery.img extraction");
+    gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(app.extractor),"Universal scan: embedded files / binary data");
     gtk_combo_box_set_active(GTK_COMBO_BOX(app.extractor),0);
     gtk_box_pack_start(GTK_BOX(mode_row),mode_label,FALSE,FALSE,0);
     gtk_box_pack_start(GTK_BOX(mode_row),app.extractor,TRUE,TRUE,0);
     gtk_box_pack_start(GTK_BOX(root),mode_row,FALSE,FALSE,0);
 
     GtkWidget *actions=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,8);
-    GtkWidget *inspect=gtk_button_new_with_label("Inspect image");
+    GtkWidget *inspect=gtk_button_new_with_label("Inspect file");
     GtkWidget *extract=gtk_button_new_with_label("Extract");
     g_signal_connect(inspect,"clicked",G_CALLBACK(on_inspect_clicked),&app);
     g_signal_connect(extract,"clicked",G_CALLBACK(on_extract_clicked),&app);
@@ -75,7 +76,7 @@ int main(int argc, char **argv) {
     app.status=gtk_label_new("C / GTK 3 / libarchive / zlib");
     gtk_widget_set_halign(app.status,GTK_ALIGN_START);
     gtk_box_pack_start(GTK_BOX(root),app.status,FALSE,FALSE,0);
-    app_log(&app,"Ready. Choose one of the five ported Python extractor modules or the general archive parser.");
+    app_log(&app,"Ready. SkyEdge Data Extractor 27.1E Beta 2. Select a file or run the universal embedded-file scanner.");
     app_log(&app,"External tools for selected modules: Binwalk, abootimg, lz4, cpio, gzip.");
     gtk_widget_show_all(app.window); gtk_main(); return 0;
 }
